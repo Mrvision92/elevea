@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { brand } from "@/config/brand";
 import { LegalPage } from "@/components/site/LegalPage";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contacter l'équipe",
@@ -21,7 +22,7 @@ export default function ContactPage() {
         Pendant un cours, utilisez « Signaler un problème » dans la salle de cours : le signalement arrive directement à l&apos;équipe.
       </p>
       <p>
-        Pour toute autre question (paiement, remboursement, données personnelles) : <span className="font-semibold text-ink">{brand.contactEmail ?? "adresse de contact à compléter par l'éditeur"}</span>.
+        Pour toute autre question (paiement, remboursement, données personnelles) : <span className="font-semibold text-ink">{brand.contactEmail ? <Email value={brand.contactEmail} /> : "adresse de contact à compléter par l'éditeur"}</span>.
       </p>
     </LegalPage>
   );

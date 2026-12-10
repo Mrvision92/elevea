@@ -6,6 +6,7 @@ import { PageHeader, EmptyState } from "@/components/space/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { FilterTabs } from "@/components/admin/FilterTabs";
 import { documentStatusLabel, formatStamp, personName, teacherStatusLabel, teacherStatusTone } from "@/components/admin/labels";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Professeurs · Administration", robots: { index: false } };
 
@@ -65,7 +66,7 @@ export default async function AdminTeachers({ searchParams }: { searchParams: Pr
                     </span>
                     <span className="mt-1 block truncate text-sm text-muted">
                       {subjects || "Matières non choisies"}
-                      {t.city ? ` · ${t.city}` : ""} · {t.profiles.email}
+                      {t.city ? ` · ${t.city}` : ""} · <Email value={t.profiles.email} />
                     </span>
                   </span>
                   <span className="flex flex-wrap items-center gap-2 text-sm md:justify-end">

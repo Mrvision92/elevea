@@ -20,6 +20,7 @@ import {
   refundStatusLabel,
 } from "@/components/admin/labels";
 import { adminAdjustCredits, adminRefundPayment } from "./actions";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Paiements · Administration", robots: { index: false } };
 
@@ -90,7 +91,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: SP
                         <Badge tone="outline">{p.provider === "stripe" ? "Stripe" : "Simulé"}</Badge>
                       </p>
                       <p className="mt-1 truncate text-sm text-ink-2">
-                        {personName(p.profiles)} · {p.profiles?.email}
+                        {personName(p.profiles)} · <Email value={p.profiles?.email} />
                       </p>
                       <p className="mt-1 text-sm text-muted">
                         Créé le {formatStamp(p.created_at)}
@@ -207,7 +208,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: SP
                     <tr key={a.guardian_id}>
                       <td className="py-2 pr-3">
                         <span className="block font-medium text-ink">{personName(a.profiles)}</span>
-                        <span className="block text-muted">{a.profiles?.email}</span>
+                        <span className="block text-muted"><Email value={a.profiles?.email} /></span>
                       </td>
                       <td className="py-2 pr-3 text-right font-semibold text-ink tnum">{a.available}</td>
                       <td className="py-2 text-right text-ink-2 tnum">{a.reserved}</td>

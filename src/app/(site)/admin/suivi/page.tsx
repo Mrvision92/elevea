@@ -10,6 +10,7 @@ import { Select, TextArea } from "@/components/ui/Field";
 import { Flash } from "@/components/admin/Flash";
 import { formatStamp, incidentKindLabel, orientationStatusLabel, personName } from "@/components/admin/labels";
 import { updateIncident, updateOrientation } from "./actions";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Signalements · Administration", robots: { index: false } };
 
@@ -80,7 +81,7 @@ export default async function AdminFollowUp({ searchParams }: { searchParams: Pr
                     <p className="flex flex-wrap items-center gap-2">
                       <Badge tone={o.status === "new" ? "brand" : o.status === "in_progress" ? "warning" : "success"}>{orientationStatusLabel[o.status]}</Badge>
                       <span className="font-semibold text-ink">{o.name}</span>
-                      <a href={`mailto:${o.email}`} className="text-sm text-brand hover:underline">{o.email}</a>
+                      <a href={`mailto:${o.email}`} className="text-sm text-brand hover:underline"><Email value={o.email} /></a>
                       <span className="text-sm text-muted">{formatStamp(o.created_at)}</span>
                     </p>
                     <p className="mt-1 text-sm text-muted">

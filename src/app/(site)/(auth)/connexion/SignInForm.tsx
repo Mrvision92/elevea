@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { m } from "@/i18n";
+import { Email } from "@/components/ui/Email";
 
 export function SignInForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, undefined);
@@ -33,7 +34,7 @@ export function SignInForm({ next }: { next: string }) {
           <input type="hidden" name="email" value={state.email} />
           <input type="hidden" name="next" value={next} />
           {resent?.ok ? (
-            <Notice tone="success">Nouveau lien envoyé à {state.email}.</Notice>
+            <Notice tone="success">Nouveau lien envoyé à <Email value={state.email} />.</Notice>
           ) : (
             <Button type="submit" variant="secondary" disabled={resending}>Renvoyer le lien de confirmation</Button>
           )}

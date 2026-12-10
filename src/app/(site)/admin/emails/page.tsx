@@ -9,6 +9,7 @@ import { Flash } from "@/components/admin/Flash";
 import { FilterTabs } from "@/components/admin/FilterTabs";
 import { emailStatusLabel, formatStamp } from "@/components/admin/labels";
 import { retryEmail, sendPendingEmails } from "./actions";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "E-mails · Administration", robots: { index: false } };
 
@@ -68,7 +69,7 @@ export default async function AdminEmails({ searchParams }: { searchParams: Prom
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{e.subject}</p>
-                  <p className="truncate text-sm text-ink-2">À : {e.to_email}</p>
+                  <p className="truncate text-sm text-ink-2">À : <Email value={e.to_email} /></p>
                 </div>
                 <Badge tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "brand"}>{emailStatusLabel[e.status] ?? e.status}</Badge>
               </div>

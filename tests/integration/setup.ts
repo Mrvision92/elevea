@@ -3,9 +3,11 @@ import { admin } from "./fixtures";
 
 /**
  * Les comptes de test (…@integration.test) restent en base pour l'audit,
- * mais leurs fiches professeur et leurs cours sont retirés de la vitrine.
+ * mais leurs fiches professeur, leurs cours et les produits de test
+ * (slug « test-… ») sont retirés de la vitrine.
  */
 afterAll(async () => {
+  await admin.from("products").update({ published: false }).like("slug", "test-%").eq("published", true);
   const ids: string[] = [];
   for (let page = 1; ; page++) {
     const { data } = await admin.auth.admin.listUsers({ page, perPage: 200 });

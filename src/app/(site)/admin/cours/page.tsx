@@ -11,6 +11,7 @@ import { Flash } from "@/components/admin/Flash";
 import { FilterTabs } from "@/components/admin/FilterTabs";
 import { courseStatusLabel, courseStatusTone, formatStamp, personName, requestStatusLabel } from "@/components/admin/labels";
 import { adminCancelCourse, adminRefundRequestCredit } from "./actions";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Cours · Administration", robots: { index: false } };
 
@@ -108,7 +109,7 @@ export default async function AdminCourses({ searchParams }: { searchParams: SP 
                         <li key={r.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
                           <span>
                             <strong className="text-ink">{r.children?.first_name ?? "Élève"}</strong>
-                            <span className="text-ink-2"> · {personName(r.profiles)} ({r.profiles?.email})</span>
+                            <span className="text-ink-2"> · {personName(r.profiles)} (<Email value={r.profiles?.email} />)</span>
                             <span className="block text-muted">
                               {requestStatusLabel[r.status]} · demandé le {formatStamp(r.created_at)}
                               {debited.has(r.id) ? ` · ${r.credits} crédit${r.credits > 1 ? "s" : ""} débité${r.credits > 1 ? "s" : ""}` : ""}

@@ -10,11 +10,18 @@ export const siteUrl = (read("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000")
 const isLocalSite = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|[^/]+\.localhost|[^/]+\.test)(:\d+)?$/.test(siteUrl);
 
 /**
+ * Aperçu temporaire (npm run apercu) : un tunnel Cloudflare rapide expose la
+ * machine de développement sous une adresse aléatoire *.trycloudflare.com, qui
+ * disparaît à l'arrêt du tunnel. Ce n'est jamais une instance de production.
+ */
+const isTemporaryPreview = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(siteUrl);
+
+/**
  * Le mode démo n'est jamais actif sur une instance publique de production,
  * même si la variable est positionnée par erreur.
  */
 export const demoMode =
-  read("DEMO_MODE") === "true" && (process.env.NODE_ENV !== "production" || isLocalSite);
+  read("DEMO_MODE") === "true" && (process.env.NODE_ENV !== "production" || isLocalSite || isTemporaryPreview);
 
 export const stripeConfigured = Boolean(read("STRIPE_SECRET_KEY"));
 export const smtpConfigured = Boolean(read("SMTP_HOST"));

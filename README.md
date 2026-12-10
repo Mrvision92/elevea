@@ -65,6 +65,18 @@ Pour repartir d'une base propre : `npm run db:reset`. Les dates de démo sont re
 
 En local, la tâche planifiée tourne chaque minute (`src/instrumentation.ts`). Elle gère les échéances des groupes, les cours terminés et l'envoi des e-mails. On peut aussi la lancer une fois avec `npm run cron`.
 
+### Aperçu sur iPhone (lien temporaire)
+
+```bash
+npm run apercu
+```
+
+Le script ouvre deux tunnels Cloudflare rapides vers ce Mac (le site et la base Supabase locale) et compile la version de production avec ces adresses. Il affiche ensuite un lien `https://….trycloudflare.com` à ouvrir dans Safari ; « Partager → Sur l'écran d'accueil » installe la web app. Il faut `cloudflared` (`brew install cloudflared`).
+
+- Données de démonstration uniquement : tant que l'aperçu tourne, la base locale est joignable par internet.
+- Le lien change à chaque lancement et s'arrête avec Ctrl+C (ou quand le Mac se met en veille).
+- Le mode démo n'accepte une version de production que sur une adresse locale ou `*.trycloudflare.com`.
+
 ## Comptes de démonstration (base locale uniquement)
 
 | Rôle | E-mail | Mot de passe |

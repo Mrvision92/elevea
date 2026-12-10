@@ -20,6 +20,7 @@ import {
   teacherStatusTone,
 } from "@/components/admin/labels";
 import { decideTeacher, reviewDocument } from "../actions";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Candidature professeur · Administration", robots: { index: false } };
 
@@ -69,7 +70,7 @@ export default async function AdminTeacher({ params, searchParams }: Props) {
         eyebrow={<Badge tone={teacherStatusTone[t.status]}>{teacherStatusLabel[t.status]}</Badge>}
         lead={
           <>
-            {t.profiles.email}
+            <Email value={t.profiles.email} />
             {t.profiles.phone ? ` · ${t.profiles.phone}` : ""} · inscrit le {formatStamp(t.profiles.created_at)}
             {t.submitted_at ? ` · envoyé le ${formatStamp(t.submitted_at)}` : ""}
           </>

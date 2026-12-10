@@ -17,7 +17,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "cron": "tsx scripts/cron.ts"
+    "cron": "tsx scripts/cron.ts",
+    "apercu": "bash scripts/apercu.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

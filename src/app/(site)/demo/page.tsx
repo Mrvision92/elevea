@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/space/PageHeader";
 import { Notice } from "@/components/ui/Notice";
 import { DemoLogin } from "./DemoLogin";
 import { nowMs } from "@/lib/clock";
+import { Email } from "@/components/ui/Email";
 
 export const metadata: Metadata = { title: "Accès de démonstration", robots: { index: false } };
 
@@ -42,7 +43,7 @@ export default async function DemoPage() {
               <p className="mt-1 font-semibold text-ink">{a.label}</p>
               <p className="mt-1 text-sm text-ink-2">{a.hint}</p>
             </div>
-            <p className="font-mono text-xs text-ink-2">{a.email} · {a.password}</p>
+            <p className="font-mono text-xs text-ink-2"><Email value={a.email} /> · {a.password}</p>
             <DemoLogin email={a.email} />
           </li>
         ))}
