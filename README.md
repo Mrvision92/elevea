@@ -24,6 +24,9 @@ Un cours dure 120 minutes, rassemble exactement 4 élèves et se donne sur Micro
   - signalements et demandes de conseil ;
   - file des e-mails ;
   - journal d'audit.
+- **Cadeaux.** Cartes cadeaux de 6, 12 ou 18 crédits (code à offrir), parrainage (1 crédit au parrain quand la famille parrainée achète un pack d'au moins 10 crédits) et 1 crédit offert à chaque enfant le jour de son anniversaire.
+- **Boutique.** Guides PDF (4,99 €) et vidéos (7,99 €), payés une fois par le parent. Ils apparaissent dans l'espace du parent et de chaque enfant (lien temporaire signé, fichiers privés). L'administration ajoute les produits, leur fichier et leur couverture.
+- **Web app.** Sur iPhone : Safari → Partager → « Sur l'écran d'accueil ». Elevea s'ouvre alors en plein écran, avec un bouton retour et une page hors ligne.
 
 ## Matières
 
