@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "cron": "tsx scripts/cron.ts",
-    "apercu": "bash scripts/apercu.sh"
+    "apercu": "bash scripts/apercu.sh",
+    "demo:en-ligne": "bash scripts/demo-en-ligne.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -46,5 +47,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

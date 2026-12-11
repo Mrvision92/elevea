@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { CART_MAX, canShop, readCart, writeCart } from "@/lib/cart";
+import { CART_MAX, canShop, getCart, readCart, writeCart } from "@/lib/cart";
 import { getProducts } from "@/lib/shop";
 import { startCartCheckout } from "@/lib/payments";
 import { TOO_MANY, clientIp, consume } from "@/lib/rate-limit";
@@ -36,11 +36,15 @@ export async function checkoutCart(): Promise<CartState> {
   if (consume([{ key: `shop:user:${user.id}`, max: 20, windowMs: 3_600_000 }, { key: `shop:ip:${await clientIp()}`, max: 40, windowMs: 3_600_000 }])) {
     return { error: TOO_MANY };
   }
-  const cart = await readCart();
-  if (!cart.length) return { error: "Votre panier est vide." };
-  const res = await startCartCheckout({ guardianId: user.id, email: user.email, productIds: cart });
+  // Seuls les produits encore à acheter partent au paiement : ceux que la famille a
+  // déjà (panier rempli avant la connexion) ou qui ne sont plus en vente sont écartés.
+  const cart = await getCart(user);
+  if (!cart.items.length) return { error: "Votre panier est vide." };
+  if (!cart.payable.length) return { error: "Votre famille a déjà tous ces produits." };
+  const ids = cart.payable.map((p) => p.id);
+  const res = await startCartCheckout({ guardianId: user.id, email: user.email, productIds: ids });
   if (!res.ok) {
-    if ("remove" in res && res.remove.length) await writeCart(cart.filter((id) => !res.remove.includes(id)));
+    if ("remove" in res && res.remove.length) await writeCart(ids.filter((id) => !res.remove.includes(id)));
     return { error: res.error };
   }
   // Le panier est vidé dès l'ouverture du paiement ; « annuler » le restaure (/panier/reprendre).

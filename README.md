@@ -75,9 +75,19 @@ Le script ouvre deux tunnels Cloudflare rapides vers ce Mac (le site et la base 
 
 - Données de démonstration uniquement : tant que l'aperçu tourne, la base locale est joignable par internet.
 - Le lien change à chaque lancement et s'arrête avec Ctrl+C (ou quand le Mac se met en veille).
-- Le mode démo n'accepte une version de production que sur une adresse locale ou `*.trycloudflare.com`.
+- Le mode démo n'accepte une version de production que sur une adresse locale, `*.trycloudflare.com` ou l'instance de démonstration déclarée (ci-dessous).
 
-## Comptes de démonstration (base locale uniquement)
+### Démonstration en ligne permanente
+
+Adresse : **https://elevea-demo-be.vercel.app** (fonctionne Mac éteint). Hébergement gratuit : site sur Vercel (fonctions à Paris, `cdg1`), base sur un projet Supabase séparé `elevea-demo` (Paris, `eu-west-3`).
+
+- C'est une **instance de démonstration**, distincte du futur vrai site : comptes et données fictifs, bandeau « Données fictives », pages non indexées (`noindex`), paiements simulés, aucun e-mail envoyé.
+- Elle repose sur `DEMO_MODE=true` **et** `DEMO_PUBLIC_INSTANCE=true` dans les variables Vercel. Ces deux variables ne doivent jamais être posées sur le vrai site.
+- Mettre à jour la démo avec le code de cette machine : `npm run demo:en-ligne` (migrations puis publication). Clés et mot de passe de la base dans `.env.demo.local`, jamais commité.
+- Limites des plans gratuits : la base Supabase se met en pause après 7 jours sans visite (la relancer depuis le tableau de bord Supabase) ; la tâche planifiée Vercel ne tourne qu'une fois par jour ; le plan Vercel gratuit est réservé à un usage non commercial.
+- Tout visiteur peut se connecter aux comptes de démo et modifier les données fictives.
+
+## Comptes de démonstration (bases de démonstration uniquement)
 
 | Rôle | E-mail | Mot de passe |
 | --- | --- | --- |
@@ -90,7 +100,7 @@ Le script ouvre deux tunnels Cloudflare rapides vers ce Mac (le site et la base 
 
 Invitation élève de Hugo : `/eleve/invitation/demo-invitation-hugo-martin-2026`.
 
-Le mode démo (`DEMO_MODE=true`) est **refusé automatiquement** sur une instance de production publique, et le seed refuse de tourner hors d'un Supabase local. Les pages de démo répondent 404 hors mode démo.
+Le mode démo (`DEMO_MODE=true`) est **refusé automatiquement** sur une instance de production publique, et le seed refuse de tourner hors d'un Supabase local ou du projet hébergé de la démonstration déclarée (`DEMO_PUBLIC_INSTANCE=true`). Les pages de démo répondent 404 hors mode démo.
 
 ## Paiements Stripe (mode test)
 

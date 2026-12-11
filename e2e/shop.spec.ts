@@ -66,6 +66,31 @@ test("boutique : panier de deux guides, annulation puis paiement, accès parent 
   await page.goto("/boutique/les-fractions-sans-paniquer");
   await expect(page.getByText("Votre famille a déjà le guide.")).toBeVisible();
 
+  // Panier rempli avant la connexion avec un guide que la famille a déjà : seul le
+  // reste part au paiement, et le guide déjà acheté quitte le panier.
+  await page.context().clearCookies();
+  await page.goto("/boutique/les-fractions-sans-paniquer");
+  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await expect(page.getByText("Dans votre panier")).toBeVisible();
+  await page.goto("/boutique/organiser-son-blocus");
+  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await expect(page.getByText("Dans votre panier")).toBeVisible();
+  await page.goto("/panier");
+  await page.getByRole("link", { name: "Se connecter pour payer" }).click();
+  await page.waitForURL(/\/connexion/);
+  await page.fill("#email", fam.parent.email);
+  await page.fill("#password", PASSWORD);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL(/\/panier$/);
+  await expect(page.getByText("Déjà dans vos guides")).toBeVisible();
+  await page.getByRole("button", { name: "Payer 7,99 €" }).click();
+  await page.waitForURL(/\/paiement\/demo\//);
+  await expect(page.getByText("Boutique · 1 produit")).toBeVisible();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await page.waitForURL(/\/panier\?annule=1/);
+  await expect(page.getByRole("list", { name: "Produits du panier" }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText("Déjà dans vos guides")).toHaveCount(0);
+
   // L'élève le retrouve dans son espace.
   await signIn(page, fam.student!.email, /\/eleve/);
   await page.goto("/eleve/guides");
