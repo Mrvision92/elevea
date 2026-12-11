@@ -21,6 +21,7 @@ import {
 } from "@/components/admin/labels";
 import { adminAdjustCredits, adminRefundPayment } from "./actions";
 import { Email } from "@/components/ui/Email";
+import { cartLabel } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Paiements · Administration", robots: { index: false } };
 
@@ -85,7 +86,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: SP
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="text-lg font-semibold text-ink tnum">{formatPrice(p.amount_cents, { forceDecimals: true })}</span>
-                        <span className="text-ink-2 tnum">· {p.kind === "product" ? (p.products?.title ?? "produit") : gift ? `carte cadeau ${p.credits} crédits` : `${p.credits} crédit${p.credits > 1 ? "s" : ""}`}</span>
+                        <span className="text-ink-2 tnum">· {p.kind === "product" ? cartLabel(p.products, "produit") : gift ? `carte cadeau ${p.credits} crédits` : `${p.credits} crédit${p.credits > 1 ? "s" : ""}`}</span>
                         {gift ? <Badge tone="brand">{gift.status === "active" ? "Carte non utilisée" : gift.status === "redeemed" ? "Carte utilisée" : gift.status === "cancelled" ? "Carte annulée" : "Carte en attente"}</Badge> : null}
                         <Badge tone={paymentStatusTone[p.status]}>{paymentStatusLabel[p.status]}</Badge>
                         <Badge tone="outline">{p.provider === "stripe" ? "Stripe" : "Simulé"}</Badge>
@@ -110,7 +111,9 @@ export default async function AdminPayments({ searchParams }: { searchParams: SP
                           {p.kind === "product" ? (
                             <>
                               <input type="hidden" name="credits" value={p.credits} />
-                              <p className="text-sm text-ink-2">Remboursement complet : la famille perd l&apos;accès à ce produit.</p>
+                              <p className="text-sm text-ink-2">
+                                Remboursement complet : la famille perd l&apos;accès {p.products.length > 1 ? `aux ${p.products.length} produits de ce panier` : "à ce produit"}.
+                              </p>
                             </>
                           ) : gift ? (
                             <>

@@ -65,6 +65,14 @@ export const mapProduct = (r: Row): Product => ({
   coverUrl: coverUrl(r.cover_path),
 });
 
+/** Libellé d'un paiement de la boutique : « Titre » ou « Titre + 2 autres ». */
+export function cartLabel(items: { title: string }[] | null | undefined, fallback = "Guide"): string {
+  const list = items ?? [];
+  if (!list.length) return fallback;
+  const rest = list.length - 1;
+  return rest ? `${list[0].title} + ${rest} autre${rest > 1 ? "s" : ""}` : list[0].title;
+}
+
 /** « PDF · 12 pages » ou « Vidéo · 9 min ». */
 export function productFormat(p: Pick<Product, "kind" | "pages" | "durationSeconds">): string {
   if (p.kind === "video") {

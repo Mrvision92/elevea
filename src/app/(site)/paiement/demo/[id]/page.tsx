@@ -15,7 +15,7 @@ export default async function DemoPaymentPage({ params, searchParams }: { params
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireUser(["parent"], `/paiement/demo/${id}`);
-  const { data: p } = await createAdminClient().from("payments").select("id, guardian_id, credits, amount_cents, status, provider, kind, products(title, kind)").eq("id", id).maybeSingle();
+  const { data: p } = await createAdminClient().from("payments").select("id, guardian_id, credits, amount_cents, status, provider, kind, payment_items(price_cents, products(title, kind))").eq("id", id).maybeSingle();
   if (!p || p.guardian_id !== user.id || p.provider !== "demo") notFound();
   return (
     <div className="container-page max-w-lg pt-10 pb-20">
@@ -23,12 +23,25 @@ export default async function DemoPaymentPage({ params, searchParams }: { params
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink">{formatPrice(p.amount_cents)}</h1>
       <p className="mt-1 text-ink-2">
         {p.kind === "product"
-          ? `${p.products?.kind === "video" ? "Vidéo" : "Guide PDF"} · ${p.products?.title ?? ""}`
+          ? `Boutique · ${p.payment_items.length} produit${p.payment_items.length > 1 ? "s" : ""}`
           : p.kind === "gift_card"
             ? `Carte cadeau · ${p.credits} crédits (${p.credits} h de cours)`
             : `${p.credits} crédit${p.credits > 1 ? "s" : ""} de cours`}{" "}
         · Elevea
       </p>
+      {p.kind === "product" ? (
+        <ul className="mt-5 divide-y divide-black/[0.06] border-y border-black/[0.06]">
+          {p.payment_items.map((i, n) => (
+            <li key={n} className="flex justify-between gap-4 py-2.5 text-sm">
+              <span className="text-ink">
+                <span className="text-muted">{i.products?.kind === "video" ? "Vidéo" : "Guide PDF"} · </span>
+                {i.products?.title}
+              </span>
+              <span className="text-ink-2 tnum">{formatPrice(i.price_cents, { forceDecimals: true })}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="mt-8">
         {p.status === "created" || p.status === "pending" ? (
           <DemoCheckout paymentId={p.id} amountLabel={formatPrice(p.amount_cents)} next={safeNext(sp.next, "")} />

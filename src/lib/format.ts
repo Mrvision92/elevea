@@ -72,3 +72,9 @@ export function initials(name: string): string {
 
 /** Majuscule initiale uniquement : « sam. 12 déc. » → « Sam. 12 déc. » */
 export const capFirst = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
+
+/** « A », « A et B », « A, B et C ». */
+export function frList(items: string[]): string {
+  if (items.length < 2) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}`;
+}

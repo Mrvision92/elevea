@@ -18,16 +18,17 @@ export default async function AdminShop({ searchParams }: { searchParams: Promis
   const db = createAdminClient();
   const [{ data: rows }, { data: sales }] = await Promise.all([
     db.from("products").select("id, slug, kind, title, summary, description, contents, audience, price_cents, pages, duration_seconds, tone, cover_path, published, file_path, created_at").order("created_at", { ascending: false }),
-    db.from("payments").select("product_id, amount_cents, status").eq("kind", "product").in("status", ["paid", "refunded", "partially_refunded"]),
+    // Un paiement de la boutique peut contenir plusieurs produits : les ventes se comptent par article.
+    db.from("payment_items").select("product_id, price_cents, payments!inner(status)").in("payments.status", ["paid", "refunded", "partially_refunded"]),
   ]);
   const stats = new Map<string, { sold: number; revenue: number; refunded: number }>();
   for (const s of sales ?? []) {
-    const st = stats.get(s.product_id!) ?? { sold: 0, revenue: 0, refunded: 0 };
-    if (s.status === "paid") {
+    const st = stats.get(s.product_id) ?? { sold: 0, revenue: 0, refunded: 0 };
+    if (s.payments.status === "paid") {
       st.sold += 1;
-      st.revenue += s.amount_cents;
+      st.revenue += s.price_cents;
     } else st.refunded += 1;
-    stats.set(s.product_id!, st);
+    stats.set(s.product_id, st);
   }
   const total = [...stats.values()].reduce((a, s) => ({ sold: a.sold + s.sold, revenue: a.revenue + s.revenue }), { sold: 0, revenue: 0 });
 

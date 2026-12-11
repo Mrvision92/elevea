@@ -10,8 +10,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductCover } from "@/components/shop/ProductCover";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { buttonClass } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
-import { BuyProduct } from "../BuyProduct";
+import { AddToCart } from "@/components/shop/AddToCart";
+import { readCart } from "@/lib/cart";
 
 type Params = Promise<{ slug: string }>;
 
@@ -21,10 +21,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMetadata({ title: p.title, description: p.summary, path: `/boutique/${p.slug}` });
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const [product, user, all] = await Promise.all([getProductBySlug(slug), getCurrentUser(), getProducts()]);
+  const [product, user, all, cart] = await Promise.all([getProductBySlug(slug), getCurrentUser(), getProducts(), readCart()]);
   if (!product) notFound();
   const owned = user ? (await getLibrary(user)).some((p) => p.id === product.id) : false;
   const others = all.filter((p) => p.id !== product.id).slice(0, 3);
@@ -72,7 +71,6 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           <p className="mt-4 text-lg leading-relaxed text-pretty text-ink-2">{product.summary}</p>
 
           <div className="mt-8 grid gap-4 rounded-[var(--radius-card)] bg-canvas p-5 md:p-6">
-            {sp.annule ? <Notice tone="info" role="status">Paiement annulé : rien n&apos;a été débité.</Notice> : null}
             {owned ? (
               <>
                 <p className="font-semibold text-success">Votre famille a déjà {what}.</p>
@@ -86,17 +84,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                   <span className="font-display text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-ink tnum">{price}</span>
                   <span className="text-sm text-muted">paiement unique, TVAC</span>
                 </p>
-                {user?.role === "parent" ? (
-                  <BuyProduct productId={product.id} label={`Acheter · ${price}`} />
-                ) : user?.role === "student" ? (
+                {!user || user.role === "parent" ? (
+                  <AddToCart productId={product.id} inCart={cart.includes(product.id)} cartCount={cart.length} />
+                ) : user.role === "student" ? (
                   <p className="text-ink-2">C&apos;est ton parent qui achète, depuis son espace. Une fois acheté, {what} apparaît aussi dans le tien.</p>
-                ) : user ? (
-                  <p className="text-ink-2">Les achats se font depuis un compte parent.</p>
                 ) : (
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Link href={`/connexion?next=${encodeURIComponent(`/boutique/${product.slug}`)}`} className={buttonClass("primary", "lg")}>Acheter · {price}</Link>
-                    <Link href={`/inscription?next=${encodeURIComponent(`/boutique/${product.slug}`)}`} className={buttonClass("secondary", "lg")}>Créer un compte</Link>
-                  </div>
+                  <p className="text-ink-2">Les achats se font depuis un compte parent.</p>
                 )}
                 <p className="text-sm text-muted">
                   Visa, Bancontact ou PayPal. Accès immédiat dans l&apos;espace parent et dans celui de chaque enfant qui a un accès élève.

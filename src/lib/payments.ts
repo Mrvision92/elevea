@@ -160,17 +160,32 @@ export async function startGiftCardCheckout(opts: {
   }
 }
 
-/** Guide ou vidéo de la boutique : paiement « product » (quantité 1, prix du catalogue). */
-export async function startProductCheckout(opts: { guardianId: string; email: string | null; productId: string }): Promise<CheckoutResult> {
+export type CartCheckoutResult = CheckoutResult | { ok: false; error: string; remove: string[] };
+
+/**
+ * Panier de la boutique : un paiement « product » pour plusieurs guides et vidéos.
+ * Les prix viennent de la base (prix du catalogue), jamais du navigateur.
+ * Si un produit n'est plus en vente ou que la famille l'a déjà, rien n'est créé :
+ * `remove` liste les produits à retirer du panier.
+ */
+export async function startCartCheckout(opts: { guardianId: string; email: string | null; productIds: string[] }): Promise<CartCheckoutResult> {
   const provider = stripeConfigured ? "stripe" : demoMode ? "demo" : null;
   if (!provider) return { ok: false, error: "Le paiement n'est pas encore configuré sur ce site." };
   const db = createAdminClient();
-  const { data, error } = await db.rpc("create_product_purchase", { p_actor: opts.guardianId, p_product: opts.productId, p_provider: provider });
-  const res = data as { ok: boolean; error?: string; payment_id?: string; amount_cents?: number; title?: string; kind?: string; slug?: string } | null;
-  if (error || !res?.ok || !res.payment_id) {
+  const { data, error } = await db.rpc("create_cart_purchase", { p_actor: opts.guardianId, p_products: opts.productIds, p_provider: provider });
+  type Item = { id: string; title: string; kind: string; slug: string; price_cents: number };
+  const res = data as { ok: boolean; error?: string; products?: string[]; payment_id?: string; amount_cents?: number; items?: Item[] } | null;
+  if (error || !res?.ok || !res.payment_id || !res.items?.length) {
+    const n = res?.products?.length ?? 0;
+    if (res?.error === "owned") {
+      return { ok: false, remove: res.products ?? [], error: n > 1 ? `Votre famille a déjà ${n} de ces produits : retirés du panier. Vérifiez le total, puis payez.` : "Votre famille a déjà l'un de ces produits : retiré du panier. Vérifiez le total, puis payez." };
+    }
+    if (res?.error === "unavailable") {
+      return { ok: false, remove: res.products ?? [], error: "Un produit n'est plus en vente : retiré du panier. Vérifiez le total, puis payez." };
+    }
     const reasons: Record<string, string> = {
-      owned: "Votre famille a déjà ce guide : il est dans vos guides.",
-      unavailable: "Ce produit n'est plus en vente.",
+      empty: "Votre panier est vide.",
+      too_many: "Vingt produits au plus par paiement.",
       forbidden: "Seul un compte parent peut acheter.",
     };
     return { ok: false, error: reasons[res?.error ?? ""] ?? "Impossible de préparer le paiement. Réessayez." };
@@ -178,6 +193,7 @@ export async function startProductCheckout(opts: { guardianId: string; email: st
   const paymentId = res.payment_id;
   if (provider === "demo") return { ok: true, url: `/paiement/demo/${paymentId}` };
 
+  const label = res.items.length === 1 ? res.items[0].title : `Boutique Elevea · ${res.items.length} produits`;
   try {
     const session = await getStripe().checkout.sessions.create(
       {
@@ -189,23 +205,22 @@ export async function startProductCheckout(opts: { guardianId: string; email: st
         allowed_payment_method_types: (env.stripePaymentMethodTypes?.length
           ? env.stripePaymentMethodTypes
           : ["card", "bancontact", "paypal"]) as Stripe.Checkout.SessionCreateParams.AllowedPaymentMethodType[],
-        line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: "eur",
-              unit_amount: res.amount_cents!,
-              product_data: {
-                name: res.title!,
-                description: res.kind === "video" ? "Vidéo Elevea, accessible depuis votre espace." : "Guide PDF Elevea, accessible depuis votre espace.",
-              },
+        line_items: res.items.map((it) => ({
+          quantity: 1,
+          price_data: {
+            currency: "eur",
+            unit_amount: it.price_cents,
+            product_data: {
+              name: it.title,
+              description: it.kind === "video" ? "Vidéo Elevea, accessible depuis votre espace." : "Guide PDF Elevea, accessible depuis votre espace.",
             },
           },
-        ],
+        })),
         metadata: { payment_id: paymentId, kind: "product" },
-        payment_intent_data: { metadata: { payment_id: paymentId, kind: "product" }, description: res.title!.slice(0, 200) },
+        payment_intent_data: { metadata: { payment_id: paymentId, kind: "product" }, description: label.slice(0, 200) },
         success_url: `${siteUrl}/parent/guides?paiement=${paymentId}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${siteUrl}/boutique/${res.slug}?annule=1`,
+        // Retour sans payer : le panier est restauré tel quel.
+        cancel_url: `${siteUrl}/panier/reprendre?paiement=${paymentId}`,
       },
       { idempotencyKey: `checkout:${paymentId}` },
     );
@@ -216,6 +231,36 @@ export async function startProductCheckout(opts: { guardianId: string; email: st
     await db.rpc("mark_payment_unsuccessful", { p_payment: paymentId, p_status: "failed", p_reason: String((e as Error).message).slice(0, 280) });
     return { ok: false, error: "Le service de paiement ne répond pas. Réessayez dans un instant." };
   }
+}
+
+/**
+ * Paiement de panier abandonné (bouton « annuler », refus, retour arrière) : le
+ * paiement est clos (session Stripe expirée) et ses produits reviennent au panier.
+ * Rien n'est rendu si le paiement a abouti, ou est en cours d'aboutir, entre-temps.
+ */
+export async function abandonCartPayment(paymentId: string, guardianId: string): Promise<string[]> {
+  const db = createAdminClient();
+  const { data: p } = await db
+    .from("payments")
+    .select("id, guardian_id, kind, status, provider, provider_session_id, payment_items(product_id)")
+    .eq("id", paymentId)
+    .maybeSingle();
+  if (!p || p.guardian_id !== guardianId || p.kind !== "product") return [];
+  if (p.status === "pending" && p.provider === "stripe" && p.provider_session_id) {
+    try {
+      await getStripe().checkout.sessions.expire(p.provider_session_id);
+    } catch {
+      // Session déjà payée ou close : son état réel décide.
+      const outcome = await reconcileCheckout(p.id, p.provider_session_id).catch(() => null);
+      if (outcome === "confirmed" || outcome === "already_confirmed" || outcome === "pending") return [];
+    }
+  }
+  if (p.status === "created" || p.status === "pending") {
+    await db.rpc("mark_payment_unsuccessful", { p_payment: p.id, p_status: "expired", p_reason: "Panier repris" });
+  }
+  const { data: now } = await db.from("payments").select("status").eq("id", p.id).single();
+  if (!now || (now.status !== "expired" && now.status !== "failed")) return [];
+  return (p.payment_items ?? []).map((i) => i.product_id);
 }
 
 type Outcome = "confirmed" | "already_confirmed" | "amount_mismatch" | "not_found" | "pending" | "failed" | "expired" | "ignored";

@@ -529,7 +529,7 @@ async function main() {
   }
   // Sophie Martin a acheté la vidéo : elle apparaît dans son espace et dans celui de Léa.
   const order = ok(
-    await db.rpc("create_product_purchase", { p_actor: martin, p_product: productIds["organiser-son-blocus"], p_provider: "demo" }),
+    await db.rpc("create_cart_purchase", { p_actor: martin, p_products: [productIds["organiser-son-blocus"]], p_provider: "demo" }),
     "achat vidéo",
   ) as { payment_id: string; amount_cents: number };
   ok(await db.rpc("confirm_credit_purchase", { p_payment: order.payment_id, p_amount: order.amount_cents, p_currency: "eur", p_provider_payment_id: `demo_pi_${order.payment_id.slice(0, 8)}`, p_method: "bancontact" }), "paiement vidéo");

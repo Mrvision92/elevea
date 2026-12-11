@@ -13,6 +13,7 @@ import { Notice } from "@/components/ui/Notice";
 import { Badge } from "@/components/ui/Badge";
 import { BuyForm } from "./BuyForm";
 import { RedeemForm } from "../cadeaux/GiftForms";
+import { cartLabel } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Crédits" };
 
@@ -105,7 +106,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 return (
                   <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                     <span>
-                      <span className="block font-semibold text-ink tnum">{p.kind === "product" ? (p.products?.title ?? "Guide") : p.kind === "gift_card" ? `Carte cadeau ${p.credits} crédits` : `${p.credits} crédit${p.credits > 1 ? "s" : ""}`} · {formatPrice(p.amount_cents)}</span>
+                      <span className="block font-semibold text-ink tnum">{p.kind === "product" ? cartLabel(p.products) : p.kind === "gift_card" ? `Carte cadeau ${p.credits} crédits` : `${p.credits} crédit${p.credits > 1 ? "s" : ""}`} · {formatPrice(p.amount_cents)}</span>
                       <span className="text-sm text-muted tnum">{formatDateTime(p.paid_at ?? p.created_at)} · {p.provider === "demo" ? "simulé" : methodLabel(p.method)}{p.refunded_credits && p.kind === "credits" ? ` · ${p.refunded_credits} remboursé(s)` : ""}</span>
                     </span>
                     <Badge tone={st.tone}>{st.label}</Badge>

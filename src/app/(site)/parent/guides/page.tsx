@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/space/PageHeader";
 import { AutoRefresh } from "@/components/space/AutoRefresh";
 import { Notice } from "@/components/ui/Notice";
 import { Library } from "@/components/shop/Library";
+import { frList } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Guides et vidéos" };
 
@@ -38,13 +39,17 @@ export default async function ParentGuidesPage({ searchParams }: { searchParams:
       />
       {mine ? (
         mine.status === "paid" ? (
-          <Notice tone="success" role="status" title="Merci, c'est prêt">« {mine.products?.title} » est disponible ci-dessous.</Notice>
+          <Notice tone="success" role="status" title="Merci, c'est prêt">
+            {mine.products.length > 1
+              ? `${frList(mine.products.map((p) => `« ${p.title} »`))} sont disponibles ci-dessous.`
+              : `« ${mine.products[0]?.title ?? "Votre achat"} » est disponible ci-dessous.`}
+          </Notice>
         ) : mine.status === "failed" || mine.status === "expired" ? (
-          <Notice tone="warning" title="Paiement non abouti">Rien n&apos;a été débité. Vous pouvez réessayer depuis la boutique.</Notice>
+          <Notice tone="warning" title="Paiement non abouti">Rien n&apos;a été débité. Vous pouvez réessayer depuis le panier.</Notice>
         ) : (
           <Notice tone="info" title="Paiement en cours de confirmation">
             <span className="flex flex-col gap-2">
-              Certains moyens de paiement prennent quelques instants. Le guide apparaît dès la confirmation.
+              Certains moyens de paiement prennent quelques instants. Vos achats apparaissent dès la confirmation.
               <AutoRefresh seconds={4} label="Vérification automatique toutes les 4 secondes" />
             </span>
           </Notice>

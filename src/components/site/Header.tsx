@@ -4,6 +4,8 @@ import { getCurrentUser, homeForRole } from "@/lib/auth";
 import { Wordmark } from "./Wordmark";
 import { MobileMenu } from "./MobileMenu";
 import { AppBack } from "./AppBack";
+import { CartLink } from "./CartLink";
+import { canShop, readCart } from "@/lib/cart";
 import { brand } from "@/config/brand";
 import { NotificationBell } from "@/components/space/NotificationBell";
 import { getUnreadCount } from "@/lib/notifications";
@@ -21,6 +23,7 @@ export async function Header() {
     : { href: "/connexion", label: m.nav.signIn };
   const unread = user ? await getUnreadCount(user.id) : 0;
   const bell = user ? <NotificationBell userId={user.id} initialUnread={unread} /> : null;
+  const cart = canShop(user) ? <CartLink count={(await readCart()).length} /> : null;
 
   return (
     <header className="glass sticky top-0 z-40 border-b border-black/[0.06]">
@@ -37,6 +40,7 @@ export async function Header() {
               {it.label}
             </Link>
           ))}
+          {cart}
           {bell}
           <Link
             href={account.href}
@@ -46,6 +50,7 @@ export async function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-1 md:hidden">
+          {cart}
           {bell}
           <Link href={account.href} className="rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink">
             {account.label}

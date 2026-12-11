@@ -641,16 +641,42 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"payments": {
+                },"payment_items": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"credits": number,"currency": string,"failure_reason": string | null,"guardian_id": string,"id": string,"kind": string,"method": string | null,"paid_at": string | null,"product_id": string | null,"provider": string,"provider_payment_id": string | null,"provider_session_id": string | null,"refunded_credits": number,"status": Database["public"]['Enums']["payment_status"],"unit_price_cents": number,"updated_at": string
+                    "payment_id": string,"price_cents": number,"product_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"credits": number,"currency"?: string,"failure_reason"?: string | null,"guardian_id": string,"id"?: string,"kind"?: string,"method"?: string | null,"paid_at"?: string | null,"product_id"?: string | null,"provider": string,"provider_payment_id"?: string | null,"provider_session_id"?: string | null,"refunded_credits"?: number,"status"?: Database["public"]['Enums']["payment_status"],"unit_price_cents": number,"updated_at"?: string
+                    "payment_id": string,"price_cents": number,"product_id": string
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"credits"?: number,"currency"?: string,"failure_reason"?: string | null,"guardian_id"?: string,"id"?: string,"kind"?: string,"method"?: string | null,"paid_at"?: string | null,"product_id"?: string | null,"provider"?: string,"provider_payment_id"?: string | null,"provider_session_id"?: string | null,"refunded_credits"?: number,"status"?: Database["public"]['Enums']["payment_status"],"unit_price_cents"?: number,"updated_at"?: string
+                    "payment_id"?: string,"price_cents"?: number,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_items_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"credits": number,"currency": string,"failure_reason": string | null,"guardian_id": string,"id": string,"kind": string,"method": string | null,"paid_at": string | null,"provider": string,"provider_payment_id": string | null,"provider_session_id": string | null,"refunded_credits": number,"status": Database["public"]['Enums']["payment_status"],"unit_price_cents": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"credits": number,"currency"?: string,"failure_reason"?: string | null,"guardian_id": string,"id"?: string,"kind"?: string,"method"?: string | null,"paid_at"?: string | null,"provider": string,"provider_payment_id"?: string | null,"provider_session_id"?: string | null,"refunded_credits"?: number,"status"?: Database["public"]['Enums']["payment_status"],"unit_price_cents": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"credits"?: number,"currency"?: string,"failure_reason"?: string | null,"guardian_id"?: string,"id"?: string,"kind"?: string,"method"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_payment_id"?: string | null,"provider_session_id"?: string | null,"refunded_credits"?: number,"status"?: Database["public"]['Enums']["payment_status"],"unit_price_cents"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -658,12 +684,6 @@ isOneToOne: false
       columns: ["guardian_id"]
 isOneToOne: false
       referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "payments_product_id_fkey"
-      columns: ["product_id"]
-isOneToOne: false
-      referencedRelation: "products"
       referencedColumns: ["id"]
     }
                   ]
@@ -1134,6 +1154,12 @@ isOneToOne: true
 "_notify_family":
 { Args: { "p_child": string,"p_dedupe": string,"p_email"?: boolean,"p_kind": string,"p_parent_body": string,"p_parent_title": string,"p_student_body": string,"p_student_title": string }; Returns: undefined
                            },
+"_payment_products":
+{ Args: { "p_payment": string }; Returns: Json
+                           },
+"_payment_titles":
+{ Args: { "p_payment": string }; Returns: string
+                           },
 "_random_code":
 { Args: { "p_len": number }; Returns: string
                            },
@@ -1184,11 +1210,11 @@ isOneToOne: true
               "attendance": Database["public"]['Enums']["attendance_status"],"child_id": string,"first_name": string,"joined_at": string,"level_label": string,"note": string,"status": Database["public"]['Enums']["request_status"]
             }[]
                            },
+"create_cart_purchase":
+{ Args: { "p_actor": string,"p_products": (string)[],"p_provider": string }; Returns: Json
+                           },
 "create_gift_card_purchase":
 { Args: { "p_actor": string,"p_credits": number,"p_message": string,"p_provider": string,"p_recipient": string }; Returns: Json
-                           },
-"create_product_purchase":
-{ Args: { "p_actor": string,"p_product": string,"p_provider": string }; Returns: Json
                            },
 "current_role_name":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["user_role"]
