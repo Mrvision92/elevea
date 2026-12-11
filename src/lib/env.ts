@@ -17,11 +17,22 @@ const isLocalSite = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|[^/]+\.localhos
 const isTemporaryPreview = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(siteUrl);
 
 /**
+ * Instance de démonstration publique (décision du propriétaire, 11/12/2026) :
+ * une adresse séparée du vrai site, non indexée, avec le bandeau « Données
+ * fictives ». Les deux variables doivent être posées ; jamais sur le vrai site.
+ */
+export const publicDemoInstance = read("DEMO_PUBLIC_INSTANCE") === "true";
+
+/**
  * Le mode démo n'est jamais actif sur une instance publique de production,
- * même si la variable est positionnée par erreur.
+ * même si la variable est positionnée par erreur : il faut une adresse locale,
+ * un aperçu temporaire ou l'instance de démonstration déclarée.
  */
 export const demoMode =
-  read("DEMO_MODE") === "true" && (process.env.NODE_ENV !== "production" || isLocalSite || isTemporaryPreview);
+  read("DEMO_MODE") === "true" && (process.env.NODE_ENV !== "production" || isLocalSite || isTemporaryPreview || publicDemoInstance);
+
+/** Base Supabase sur cette machine (Mailpit, Studio…). */
+export const localSupabase = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(read("NEXT_PUBLIC_SUPABASE_URL") ?? "");
 
 export const stripeConfigured = Boolean(read("STRIPE_SECRET_KEY"));
 export const smtpConfigured = Boolean(read("SMTP_HOST"));

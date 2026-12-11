@@ -24,8 +24,11 @@ if (process.env.DEMO_MODE !== "true") {
   console.error("Refus : DEMO_MODE doit valoir true pour créer des données de démonstration.");
   process.exit(1);
 }
-if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) {
-  console.error(`Refus : le seed ne s'exécute que sur un Supabase local (reçu : ${url}).`);
+// Supabase local, ou le projet hébergé de l'instance de démonstration publique
+// (DEMO_PUBLIC_INSTANCE=true, voir src/lib/env.ts). Jamais la base du vrai site.
+const hostedDemo = process.env.DEMO_PUBLIC_INSTANCE === "true" && /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url);
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url) && !hostedDemo) {
+  console.error(`Refus : le seed ne s'exécute que sur un Supabase local ou sur l'instance de démonstration déclarée (reçu : ${url}).`);
   process.exit(1);
 }
 

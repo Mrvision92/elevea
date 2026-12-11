@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { demoMode, providers } from "@/lib/env";
+import { demoMode, localSupabase, providers } from "@/lib/env";
 import { DEMO_ACCOUNTS, DEMO_GIFT_CODE, DEMO_INVITATION_TOKEN, DEMO_REFERRAL_CODE } from "@/config/demo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/space/PageHeader";
@@ -29,11 +29,17 @@ export default async function DemoPage() {
     <div className="container-page max-w-4xl pt-10 pb-20">
       <PageHeader
         title="Accès de démonstration"
-        lead="Comptes fictifs de la base locale. Un clic connecte directement au rôle choisi."
+        lead="Comptes fictifs, données fictives. Un clic connecte directement au rôle choisi."
       />
       <Notice tone="info" className="mt-6">
         Paiement : {providers.payments === "stripe" ? "Stripe en mode test" : "simulé (aucune clé Stripe)"}. Cours : lien Microsoft Teams collé par le professeur (lien de démonstration).
-        E-mails : boîte locale Mailpit sur <a className="font-semibold underline" href="http://127.0.0.1:54324" target="_blank" rel="noreferrer">127.0.0.1:54324</a>.
+        {localSupabase ? (
+          <>
+            {" "}E-mails : boîte locale Mailpit sur <a className="font-semibold underline" href="http://127.0.0.1:54324" target="_blank" rel="noreferrer">127.0.0.1:54324</a>.
+          </>
+        ) : (
+          " Aucun e-mail n'est envoyé depuis cette démonstration."
+        )}
       </Notice>
       <ul className="mt-8 grid gap-3 md:grid-cols-2">
         {DEMO_ACCOUNTS.map((a) => (

@@ -1,0 +1,11 @@
+# Jamais envoyé à Vercel : secrets, dépendances, résultats de build et de tests.
+.env*
+!.env.example
+node_modules
+.next
+.claude
+.playwright-mcp
+test-results
+playwright-report
+supabase/.temp
+supabase/.branches
